@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRO PASS ROULETTE</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffd83a;--p:#ff3d81;--c:#2de2e6;--bg:#1b0a3d;--g:0}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:#fff;font-family:"Dela Gothic One","Hiragino Kaku Gothic ProN",sans-serif;min-height:100vh;overflow-x:hidden;text-align:center}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,61,129,calc(.15 + var(--g)*.6)),transparent 60%),repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.03) 0 6deg,transparent 6deg 12deg);z-index:-1}
+body.hot{animation:sh .12s infinite}
+@keyframes sh{0%{transform:translate(2px,1px)}50%{transform:translate(-2px,-1px)}100%{transform:translate(1px,-2px)}}
+header{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;flex-wrap:wrap}
+h1{font-size:clamp(20px,4vw,34px);color:var(--y);text-shadow:0 3px 0 var(--p)}
+#stat{background:#0006;border:2px solid var(--c);border-radius:30px;padding:6px 14px;font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px;background:var(--y);color:#2a0a5a}
+button:hover{background:#fff}
+#cur{height:clamp(44px,8vw,72px);font-size:clamp(22px,5vw,52px);color:var(--y);text-shadow:0 0 18px var(--p);white-space:nowrap;overflow:hidden}
+#wrap{position:relative;width:min(92vw,66vh);aspect-ratio:1;margin:6px auto;border-radius:50%;box-shadow:0 0 calc(30px + var(--g)*90px) rgba(255,216,58,calc(.3 + var(--g)*.7)),0 0 0 8px var(--y)}
+#w{width:100%;height:100%;border-radius:50%}
+#ptr{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:46px;color:var(--p);text-shadow:0 0 10px #fff;transform-origin:50% 0;line-height:1}
+#hub{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--y);color:#2a0a5a;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,2vw,16px);line-height:1.1;box-shadow:0 0 0 5px var(--p)}
+#cd{height:48px;font-size:34px;color:var(--p);margin-top:8px}
+#wins{position:fixed;top:60px;right:10px;width:190px;background:#0008;border:2px solid var(--y);border-radius:14px;padding:10px;text-align:left;font-size:14px;z-index:5}
+#wins ol{margin:6px 0 0 20px;color:var(--y);word-break:break-all}
+#wins small{opacity:.7;font-size:11px}
+#floats{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.fb{position:absolute;bottom:90px;padding:8px 18px;border-radius:40px;background:radial-gradient(circle,#ffffff40,#ff3d8140);backdrop-filter:blur(6px);box-shadow:0 0 24px #ff3d81aa;animation:fl 9s ease-out forwards;font-size:16px}
+.fb.em{font-size:44px;background:none;box-shadow:none;backdrop-filter:none}
+.fb.ad{background:radial-gradient(circle,#ffd83a99,#ff3d8199);font-size:20px}
+@keyframes fl{0%{transform:translate(0,0) scale(.3);opacity:0;filter:blur(10px)}10%{opacity:1;transform:scale(1);filter:blur(0)}75%{opacity:.85;filter:blur(1px)}100%{transform:translate(var(--dx),-72vh) scale(1.25);opacity:0;filter:blur(12px)}}
+footer{position:fixed;left:0;right:0;bottom:0;background:#0009;padding:8px;z-index:7;display:flex;flex-direction:column;gap:6px;align-items:center}
+#log{max-height:64px;overflow:hidden;font-size:12px;text-align:left;width:min(560px,94vw);opacity:.85;display:flex;flex-direction:column}
+#log b{color:var(--c)}#log .ad b{color:var(--y)}
+#inp{display:flex;gap:6px;width:min(560px,94vw)}
+#ci{flex:1;padding:9px 12px;border-radius:12px;border:2px solid var(--c);background:#0008;color:#fff;font:inherit;font-size:14px}
+#emo button{padding:4px 6px;background:none;font-size:22px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+#res{position:fixed;inset:0;z-index:8;background:#000c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+#res.on{display:flex;animation:pop .5s}
+#res h2{font-size:clamp(22px,5vw,40px);color:var(--c)}
+#res .n{font-size:clamp(32px,9vw,110px);color:var(--y);text-shadow:0 0 30px var(--p),0 6px 0 var(--p);word-break:break-all;padding:0 10px}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+#note{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--y);color:#2a0a5a;padding:10px 22px;border-radius:30px;z-index:10;display:none;font-size:18px}
+#panel{position:fixed;left:10px;top:60px;width:300px;max-height:calc(100vh - 170px);overflow:auto;background:#12052bf2;border:2px solid var(--p);border-radius:14px;padding:12px;z-index:11;text-align:left;font-size:13px;display:none}
+#panel.on{display:block}
+#panel h3{color:var(--y);margin-bottom:8px}
+#panel label{display:block;margin:8px 0 2px}
+#panel input,#panel textarea{width:100%;padding:6px;border-radius:8px;border:1px solid var(--c);background:#0008;color:#fff;font:inherit;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.row button{font-size:12px;padding:7px 9px}
+@media(max-width:700px){#wins{position:static;width:92vw;margin:6px auto}#panel{width:92vw}body{padding-bottom:140px}}
+@media(prefers-reduced-motion:reduce){body.hot{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header>
+  <h1>BRO PASS ROULETTE</h1>
+  <div id="stat">👥 <b id="on">1</b>人オンライン</div>
+  <button id="snd">🔇 音ON</button><button id="adm">🔒</button>
+</header>
+<div id="cur">READY?</div>
+<div id="wrap"><canvas id="w" width="900" height="900"></canvas><div id="ptr">▼</div><div id="hub">BRO<br>PASS</div></div>
+<div id="cd"></div>
+<aside id="wins"><b>🏆 当選者</b><ol id="wl"></ol><small id="left"></small></aside>
+<div id="floats"></div>
+<div id="note"></div>
+<div id="res"><h2 id="rt"></h2><div class="n" id="rn"></div></div>
+<canvas id="fx"></canvas>
+
+<div id="panel">
+  <h3>👑 管理者パネル</h3>
+  <div class="row"><button id="a1">🎰 本番スピン</button><button id="a2">🧪 テスト</button></div>
+  <label>回転時間：<b id="dv">60</b>秒</label><input type="range" id="adur" min="15" max="180" value="60">
+  <label>1人目を指定（空欄＝ランダム）</label><input id="f1" list="dl">
+  <label>2人目を指定（空欄＝ランダム）</label><input id="f2" list="dl">
+  <datalist id="dl"></datalist>
+  <div class="row"><button id="af">指定を保存</button></div>
+  <label>参加者リスト（1行1人）</label><textarea id="nl" rows="7"></textarea>
+  <div class="row"><button id="a3">リスト反映</button><button id="a8">↩ 最後の当選を取消</button></div>
+  <label>お知らせ（全員の画面に表示）</label><input id="nt" maxlength="40">
+  <div class="row"><button id="a4">📢 お知らせ送信</button><button id="a5">🎊 紙吹雪</button><button id="a6">💬 ログ消去</button><button id="a7">チャット ON/OFF</button><button id="a9">🔄 全リセット</button></div>
+</div>
+
+<footer>
+  <div id="log"></div>
+  <div id="inp"><input id="ci" maxlength="40" placeholder="チャットを入力してEnter"><button id="cs">送信</button></div>
+  <div id="emo"><button>🔥</button><button>😍</button><button>🎉</button><button>😭</button><button>🙏</button><button>👑</button></div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s), TAU = Math.PI * 2;
+let S = { names: [], winners: [], dur: 60, chatOn: true, spin: null, forced: ["", ""] };
+let v = 0, since = null, off = 0, prevTs = 0, tick = 0, seenSpin = 0;
+let isAdmin = false, pass = "", spinning = false, rot = 0, wheel = [], cur = null, r0 = 0, total = 0, t0 = 0, D = 0, lastIdx = -1, lastTick = 0, lastSec = 99;
+const id = Math.random().toString(36).slice(2);
+let me = localStorage.getItem("nn") || "";
+if (!me) { me = (prompt("ニックネームを入力してね") || "").trim().slice(0, 12) || "ゲスト" + Math.floor(Math.random() * 999); localStorage.setItem("nn", me); }
+const srv = () => Date.now() + off;
+const shown = () => S.winners.filter(w => w.at <= srv() + 500);
+const pool = () => S.names.filter(n => !shown().some(w => w.name === n));
+
+/* ===== 通信：Netlify Function(/api) を1.5秒ごとに確認 ===== */
+async function api(a, d = {}) {
+  try {
+    const r = await fetch("/api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a, id, pass: isAdmin ? pass : undefined, ...d }) });
+    return await r.json();
+  } catch (e) { return { error: "通信エラー" }; }
+}
+function apply(r) {
+  if (!r.state) return; S = r.state; v = r.v; render();
+  if (isAdmin && S.forced) { $("#f1").value = S.forced[0]; $("#f2").value = S.forced[1]; $("#adur").value = S.dur; $("#dv").textContent = S.dur; }
+}
+async function poll() {
+  const hb = tick++ % 2 === 0;
+  const r = await api("sync", { hb, prevTs, v, since });
+  if (r.now) {
+    off = r.now - Date.now(); if (hb) prevTs = r.ts;
+    $("#on").textContent = r.online; since = r.since; apply(r); r.events.forEach(onEv);
+    if (S.spin && S.spin.id !== seenSpin) { seenSpin = S.spin.id; startSpin(S.spin); }
+  }
+  setTimeout(poll, 1500);
+}
+function onEv(e) {
+  if (e.from === id && (e.t === "chat" || e.t === "emo")) return; // 自分の分は送信時に表示済み
+  if (e.t === "chat") addChat(e.name, e.text, e.admin);
+  else if (e.t === "emo") bubble(e.text, "", 1);
+  else if (e.t === "notice") note(e.text);
+  else if (e.t === "confetti") burst();
+  else if (e.t === "clearlog") $("#log").innerHTML = "";
+}
+
+/* ===== チャット ===== */
+function bubble(t, n, emo, ad) {
+  const e = document.createElement("div");
+  e.className = "fb" + (emo ? " em" : "") + (ad ? " ad" : "");
+  e.textContent = emo ? t : n + "：" + t;
+  e.style.left = (4 + Math.random() * 70) + "%"; e.style.setProperty("--dx", (Math.random() * 140 - 70) + "px");
+  $("#floats").appendChild(e); setTimeout(() => e.remove(), 9000);
+}
+function addChat(n, t, ad) {
+  bubble(t, (ad ? "👑 " : "") + n, 0, ad);
+  const l = document.createElement("div"); if (ad) l.className = "ad";
+  const b = document.createElement("b"); b.textContent = n + " "; l.append(b, t);
+  $("#log").append(l); while ($("#log").children.length > 4) $("#log").firstChild.remove();
+  beep(900, .06, .04, "sine");
+}
+async function sendChat() {
+  const t = $("#ci").value.trim(); if (!t) return;
+  if (!S.chatOn && !isAdmin) return note("いまはチャットが止まっています");
+  $("#ci").value = ""; addChat(me, t, isAdmin);
+  const r = await api("chat", { name: me, text: t }); if (r.error) note(r.error);
+}
+$("#cs").onclick = sendChat; $("#ci").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) sendChat(); };
+document.querySelectorAll("#emo button").forEach(b => b.onclick = () => { bubble(b.textContent, "", 1); api("emo", { name: me, text: b.textContent }); });
+function note(t) { const n = $("#note"); n.textContent = t; n.style.display = "block"; clearTimeout(n._t); n._t = setTimeout(() => n.style.display = "none", 6000); }
+
+/* ===== サウンド ===== */
+let ac, mute = true;
+function beep(f, d = .05, vol = .07, type = "square") {
+  if (mute || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.value = vol;
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+}
+$("#snd").onclick = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); mute = !mute; $("#snd").textContent = mute ? "🔇 音ON" : "🔊 音OFF"; };
+
+/* ===== ルーレット ===== */
+const ctx = $("#w").getContext("2d");
+function draw() {
+  const L = spinning ? wheel : pool(), n = L.length || 1, a = TAU / n, R = 440;
+  ctx.clearRect(0, 0, 900, 900); ctx.save(); ctx.translate(450, 450); ctx.rotate(rot);
+  ctx.lineWidth = 1; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  ctx.font = `bold ${Math.min(24, Math.max(9, R * a * .6))}px sans-serif`;
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * a, (i + 1) * a); ctx.closePath();
+    ctx.fillStyle = `hsl(${(i * 47) % 360} 80% ${i % 2 ? 40 : 52}%)`; ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.rotate((i + .5) * a); ctx.fillStyle = "#fff"; ctx.fillText(L[i] || "", R - 14, 0); ctx.restore();
+  }
+  ctx.restore();
+}
+const idxAt = L => Math.floor(((((-Math.PI / 2 - rot) % TAU) + TAU) % TAU) / (TAU / L.length)) % L.length;
+
+function startSpin(d) {
+  const elapsed = srv() - d.startAt; D = d.dur * 1000;
+  if (elapsed >= D) return; // もう終わっている回転は再生しない
+  wheel = d.wheel; const w = wheel.indexOf(d.winner); if (w < 0) return;
+  const a = TAU / wheel.length, off2 = ((d.id % 1000) / 1000 - .5) * .6; // 全員で同じ止まり位置
+  const target = -Math.PI / 2 - (w + .5 + off2) * a;
+  r0 = 0; total = Math.round(d.dur / 1.6) * TAU + ((target % TAU) + TAU) % TAU;
+  t0 = performance.now() - elapsed; cur = d; spinning = true; lastSec = 99;
+  $("#res").classList.remove("on");
+  note(d.test ? "🧪 テスト回転" : `🎰 第${d.round}当選者 ルーレットスタート！`); beep(200, .4, .1, "sawtooth");
+}
+function finish() {
+  spinning = false; document.body.classList.remove("hot"); document.documentElement.style.setProperty("--g", 0); $("#cd").textContent = "";
+  $("#cur").textContent = cur.winner;
+  $("#rt").textContent = cur.test ? "🧪 テスト結果" : `🎉 第${cur.round}当選者 🎉`; $("#rn").textContent = cur.winner;
+  $("#res").classList.add("on"); burst(); setTimeout(burst, 600); setTimeout(burst, 1200);
+  [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, .35, .12, "triangle"), i * 130));
+  render(); clearTimeout(finish._t); finish._t = setTimeout(() => $("#res").classList.remove("on"), 15000);
+}
+$("#res").onclick = () => $("#res").classList.remove("on");
+
+/* ===== 紙吹雪＆メインループ ===== */
+const fx = $("#fx"), fc = fx.getContext("2d"); let P = [];
+const fit = () => { fx.width = innerWidth; fx.height = innerHeight; }; fit(); addEventListener("resize", fit);
+function burst() { for (let i = 0; i < 200; i++) P.push({ x: innerWidth / 2, y: innerHeight * .45, vx: (Math.random() - .5) * 24, vy: -Math.random() * 22 - 4, s: 4 + Math.random() * 8, c: `hsl(${Math.random() * 360} 90% 60%)` }); }
+function frame(now) {
+  if (spinning) {
+    const el = now - t0, t = Math.min(1, Math.max(0, el / D)), e = 1 - Math.pow(1 - t, 3.5);
+    rot = r0 + total * e;
+    const idx = idxAt(wheel);
+    if (idx !== lastIdx) {
+      lastIdx = idx; if (now - lastTick > 28) { lastTick = now; beep(300 + t * 700, .04, .05); }
+      $("#cur").textContent = wheel[idx]; $("#ptr").style.transform = "translateX(-50%) rotate(-18deg)"; setTimeout(() => $("#ptr").style.transform = "translateX(-50%)", 40);
+    }
+    document.documentElement.style.setProperty("--g", Math.min(1, t * 1.2 + .1).toFixed(2));
+    const rem = Math.ceil((D - el) / 1000);
+    if (el < 0) $("#cd").textContent = "START…";
+    else if (rem <= 10 && rem > 0) {
+      $("#cd").textContent = `🔥 あと ${rem} 秒…`;
+      if (rem !== lastSec) { lastSec = rem; beep(500 + (10 - rem) * 90, .2, .1, "triangle"); }
+      document.body.classList.toggle("hot", rem <= 3);
+    } else $("#cd").textContent = "";
+    if (t >= 1) finish();
+  } else rot += .0015;
+  draw();
+  fc.clearRect(0, 0, fx.width, fx.height);
+  P = P.filter(p => p.y < innerHeight + 20);
+  P.forEach(p => { p.vy += .6; p.x += p.vx; p.y += p.vy; p.vx *= .99; fc.fillStyle = p.c; fc.fillRect(p.x, p.y, p.s, p.s * .6); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ===== 表示更新 ===== */
+function render() {
+  const w = shown(); $("#wl").innerHTML = "";
+  w.forEach(x => { const li = document.createElement("li"); li.textContent = x.name; $("#wl").append(li); });
+  $("#left").textContent = `残り ${pool().length}人 / 全${S.names.length}人`;
+  $("#dl").innerHTML = ""; pool().forEach(n => { const o = document.createElement("option"); o.value = n; $("#dl").append(o); });
+  if (!spinning && !$("#res").classList.contains("on")) $("#cur").textContent = w.length ? "NEXT…" : "READY?";
+}
+setInterval(() => { if (!spinning) render(); }, 1000);
+poll();
+
+/* ===== 管理者（パスワード確認はサーバー側） ===== */
+$("#adm").onclick = async () => {
+  if (isAdmin) return $("#panel").classList.toggle("on");
+  const p = prompt("パスワード"); if (!p) return;
+  const r = await api("login", { pass: p });
+  if (!r.ok) return alert("パスワードが違います");
+  isAdmin = true; pass = p; apply(r); $("#nl").value = S.names.join("\n"); $("#panel").classList.add("on"); $("#adm").textContent = "👑";
+};
+async function act(a, d = {}) { const r = await api(a, d); if (r.error) alert(r.error); else apply(r); return r; }
+$("#a1").onclick = () => act("spin"); $("#a2").onclick = () => act("spin", { test: true });
+$("#adur").oninput = e => $("#dv").textContent = e.target.value;
+$("#adur").onchange = e => act("dur", { dur: +e.target.value });
+$("#af").onclick = async () => { await act("force", { i: 0, name: $("#f1").value }); await act("force", { i: 1, name: $("#f2").value }); note("指定を保存しました"); };
+$("#a3").onclick = async () => { await act("setlist", { names: $("#nl").value.split("\n") }); $("#nl").value = S.names.join("\n"); };
+$("#a4").onclick = () => { const t = $("#nt").value.trim(); if (t) act("notice", { text: t }); };
+$("#a5").onclick = () => act("confetti"); $("#a6").onclick = () => act("clearlog");
+$("#a7").onclick = async () => { await act("chaton"); note("チャット " + (S.chatOn ? "ON" : "OFF")); };
+$("#a8").onclick = () => act("undo");
+$("#a9").onclick = () => { if (confirm("当選者を全部リセットする？")) act("reset"); };
+</script>
+</body>
+</html>
